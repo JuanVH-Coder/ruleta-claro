@@ -1,0 +1,15 @@
+# Sistema / editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+.claude/settings.local.json
+
+# Archivos temporales de Excel
+~$*.xlsx
+
+# Excel reales de participantes: tienen datos personales (cédula, correo, celular). No subirlos.
+participantes*.xlsx
+participantes*.csv
+datos/
