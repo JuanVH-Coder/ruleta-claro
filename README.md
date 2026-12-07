@@ -24,9 +24,9 @@ Prueba con `ejemplo_participantes.xlsx` (620 registros ficticios).
 | Formato de nombres | `MARÍA DE LA HOZ` → `María de la Hoz` (opcional). Quitar duplicados (opcional). |
 | 500+ participantes | La rueda se pinta en bloques de color con una marca por participante en el borde; el nombre que pasa por el puntero se ve en grande arriba. Con pocos participantes los nombres van dentro de la rueda. |
 | Ganador | Se elige con `crypto.getRandomValues` (aleatorio criptográfico, uniforme) **antes** de girar; la animación aterriza exactamente en él. |
-| Anuncio | Ventana con nombre, premio, confeti y sonido, y un botón **Finalizar** (o Enter/Espacio/Esc). Teclas en cualquier momento: **C** más confeti, **M** música on/off, **A** aplausos (todo sintetizado, sin archivos). Si el ganador sale de la rueda lo decide la opción "Remover ganadores automáticamente". |
+| Anuncio | Ventana con nombre, premio, confeti y sonido, y un botón **Finalizar** (o Enter/Espacio/Esc). Atajos ocultos para el operador (lista en Opciones → Atajos de teclado): **C** más confeti, **M** música, **A** aplausos. Si el ganador sale de la rueda lo decide la opción "Remover ganadores automáticamente". |
 | Historial | Pestaña Ganadores + exportar a CSV (abre en Excel, incluye todas las columnas originales del ganador). |
-| Branding | Temas (Claro Rojo, Claro Noche, Claro Blanco, Neutro), colores de todo, logo (encabezado, centro de la rueda y anuncio), imagen de fondo, título, subtítulo, texto del botón, fuente. |
+| Branding | Diseño organizado en 3 pasos: **Marca** (logo en esquina, centro o ambos; tamaño; fondo blanco opcional; logo en el centro de la rueda; **banner superior** a todo el ancho), **Textos del evento** (título centrado, descripción, texto del botón) y **Colores y fondo** (12 temas, imagen de fondo, colores avanzados). La rueda se ajusta sola al espacio libre para que la flecha nunca tape los textos. |
 | Premios | Lista en **Premios** (uno por línea). Cada giro sortea el siguiente; se ve sobre la rueda, en el anuncio, en el historial y en el CSV. "Borrar historial" reinicia la secuencia. |
 | Pantalla de ganadores | Botón 🏆 o tecla **G**: lista a pantalla completa de premio + ganador con el branding. |
 | Multiplicar entradas | Opción + columna "Boletas" del Excel: cada persona entra N veces (máx. 100). |

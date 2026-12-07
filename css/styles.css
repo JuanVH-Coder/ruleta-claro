@@ -23,6 +23,27 @@ body {
   background: var(--bg);
   color: var(--text);
   overflow-x: hidden;
+  /* Columna: banner (opcional) → barra superior → contenido que ocupa el resto */
+  display: flex; flex-direction: column; height: 100vh;
+}
+
+/* Banner superior de marca */
+.top-banner { flex: none; width: 100%; box-shadow: 0 4px 18px rgba(0,0,0,.25); }
+.top-banner[hidden] { display: none; }
+.top-banner img { display: block; width: 100%; height: clamp(56px, 14vh, 180px); object-fit: cover; object-position: center; }
+
+/* Logos (esquina / centro): tamaño según config.logoSize */
+.logo { display: block; object-fit: contain; }
+.logo[hidden] { display: none; }
+#brand-logo { max-width: 260px; height: 64px; }
+#center-logo { max-width: 340px; height: 88px; margin: 0 auto 8px; }
+body[data-logo-size="s"] #brand-logo { height: 46px; }
+body[data-logo-size="s"] #center-logo { height: 60px; }
+body[data-logo-size="l"] #brand-logo { height: 92px; max-width: 340px; }
+body[data-logo-size="l"] #center-logo { height: 124px; max-width: 460px; }
+body.logo-card .logo {
+  background: #fff; padding: 8px 14px; border-radius: 14px; box-shadow: 0 6px 18px rgba(0,0,0,.22);
+  box-sizing: content-box;
 }
 #bg-layer {
   position: fixed; inset: 0; z-index: -1;
@@ -37,14 +58,25 @@ input, select, textarea { font-family: var(--ui-font); font-size: 14px; }
 
 /* ---------- Topbar ---------- */
 .topbar {
-  height: 86px;
+  flex: none; min-height: 68px;
   display: flex; align-items: center; justify-content: space-between;
-  padding: 14px 28px; gap: 16px;
+  padding: 12px 28px; gap: 16px;
 }
 .brand { display: flex; align-items: center; gap: 16px; min-width: 0; }
-.brand img { max-height: 56px; max-width: 180px; object-fit: contain; }
-.brand h1 { margin: 0; font-size: clamp(20px, 2.4vw, 34px); font-weight: 800; letter-spacing: .5px; }
-.brand p { margin: 2px 0 0; opacity: .8; font-size: 14px; }
+
+/* Título del evento: centrado sobre la ruleta */
+.event-head { text-align: center; max-width: max(42%, calc(100% - 700px)); }
+/* Esquinas flotantes del escenario (logo a la izquierda, contador y botones a la derecha) */
+.corner { position: absolute; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; }
+.corner-left { left: 0; }
+.corner-right { right: 0; }
+.event-head[hidden] { display: none; }
+.event-head h1 {
+  margin: 0; font-size: clamp(26px, 3.2vw, 52px); font-weight: 900; line-height: 1.05; letter-spacing: .3px;
+  text-shadow: 0 2px 14px rgba(0,0,0,.18);
+}
+.event-head p { margin: 6px 0 0; font-size: clamp(14px, 1.3vw, 20px); opacity: .85; }
+.event-head h1[hidden], .event-head p[hidden] { display: none; }
 .top-actions { display: flex; align-items: center; gap: 10px; }
 .counter-pill {
   background: var(--btn-bg); color: var(--btn-text); padding: 8px 14px; border-radius: 999px; font-size: 14px;
@@ -59,10 +91,10 @@ input, select, textarea { font-family: var(--ui-font); font-size: 14px; }
 /* ---------- Layout ---------- */
 .layout {
   display: grid; grid-template-columns: 410px 1fr; gap: 24px;
-  padding: 0 28px 20px; height: calc(100vh - 86px);
+  padding: 20px 28px 20px; flex: 1; min-height: 0;
 }
 .stage {
-  position: relative; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  position: relative; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
   padding-bottom: 46px;
 }
 
@@ -79,11 +111,11 @@ input, select, textarea { font-family: var(--ui-font); font-size: 14px; }
 }
 .prize-pill strong { font-size: clamp(16px, 1.8vw, 24px); padding-right: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.ticker { min-height: 74px; text-align: center; display: flex; flex-direction: column; justify-content: center; }
+.ticker { min-height: 60px; text-align: center; display: flex; flex-direction: column; justify-content: center; }
 .ticker-label { font-size: 13px; text-transform: uppercase; letter-spacing: 3px; opacity: 0; transition: opacity .2s; }
 .ticker.spinning .ticker-label { opacity: .7; }
 .ticker-name {
-  font-size: clamp(22px, 3.2vw, 46px); font-weight: 800; line-height: 1.1;
+  font-size: clamp(20px, 2.6vw, 40px); font-weight: 800; line-height: 1.1;
   max-width: 70vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 
@@ -136,8 +168,18 @@ input, select, textarea { font-family: var(--ui-font); font-size: 14px; }
 .spin-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(0,0,0,.35); }
 .spin-btn:active:not(:disabled) { transform: translateY(1px); }
 .spin-btn:disabled { opacity: .5; cursor: not-allowed; }
-.hint { position: absolute; left: 0; bottom: 12px; font-size: 12px; opacity: .55; margin: 0; max-width: 40%; }
-@media (max-width: 1350px) { .hint { display: none; } }
+.group-title {
+  display: flex; align-items: center; gap: 8px; margin: 18px 0 8px; padding-top: 14px; border-top: 1px solid var(--line);
+  font-size: 13px; text-transform: uppercase; letter-spacing: .8px; color: #333;
+}
+.acc-body > .group-title:first-child { margin-top: 0; padding-top: 0; border-top: none; }
+.group-title span {
+  display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--primary); color: #fff; font-size: 11px;
+}
+.keys-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: 13px; }
+.keys-list li { display: flex; align-items: center; gap: 10px; }
+.keys-list kbd { min-width: 64px; }
 
 .palette-bar {
   position: absolute; right: 0; bottom: 0; display: flex; gap: 6px; padding: 6px;
@@ -467,11 +509,12 @@ kbd {
 body.present .panel, body.present .hint, body.present .palette-bar { display: none; }
 body.present .layout { grid-template-columns: 1fr; }
 body.present .stage { padding-bottom: 0; }
-body.present .wheel-wrap { width: min(calc(100vh - 280px), 80vw); }
 
 @media (max-width: 1000px) {
+  body { display: block; height: auto; }
   .layout { grid-template-columns: 1fr; height: auto; }
   .stage { order: -1; padding-bottom: 50px; }
+  .corner { position: static; align-self: stretch; justify-content: space-between; }
   .wheel-wrap { width: min(90vw, 560px); }
   .panel { max-height: none; }
 }

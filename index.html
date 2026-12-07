@@ -9,21 +9,7 @@
 <body>
   <div id="bg-layer"></div>
 
-  <header class="topbar">
-    <div class="brand" id="brand">
-      <img id="brand-logo" alt="Logo" hidden />
-      <div>
-        <h1 id="event-title">Gran Sorteo</h1>
-        <p id="event-subtitle">¡Mucha suerte a todos!</p>
-      </div>
-    </div>
-    <div class="top-actions">
-      <span class="counter-pill"><strong id="count-active">0</strong> participantes</span>
-      <button class="icon-btn" id="btn-winners-top" title="Pantalla de ganadores (G)">🏆</button>
-      <button class="icon-btn" id="btn-sound" title="Sonido (S)">🔊</button>
-      <button class="icon-btn" id="btn-present" title="Modo presentación (P)">⛶</button>
-    </div>
-  </header>
+  <div class="top-banner" id="top-banner" hidden><img id="banner-img" alt="" /></div>
 
   <main class="layout">
     <!-- PANEL -->
@@ -126,18 +112,6 @@
             <svg class="ico chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
           </button>
           <div class="acc-body">
-            <div class="opt">
-              <label class="switch-row"><span>Título</span><input type="checkbox" class="switch" id="cfg-show-title" /></label>
-              <input class="reveal" id="cfg-title" placeholder="Gran Sorteo" />
-            </div>
-            <div class="opt">
-              <label class="switch-row"><span>Descripción</span><input type="checkbox" class="switch" id="cfg-show-subtitle" /></label>
-              <input class="reveal" id="cfg-subtitle" placeholder="¡Mucha suerte!" />
-            </div>
-            <div class="opt">
-              <label class="switch-row"><span>Botón Girar</span><input type="checkbox" class="switch" id="cfg-show-button" /></label>
-              <input class="reveal" id="cfg-button" placeholder="GIRAR" />
-            </div>
             <div class="opt"><label class="switch-row"><span>Emitir sonidos</span><input type="checkbox" class="switch" id="cfg-sound" /></label></div>
             <div class="opt"><label class="switch-row"><span>Lanzar confeti</span><input type="checkbox" class="switch" id="cfg-confetti" /></label></div>
             <div class="opt"><label class="switch-row"><span>Remover ganadores automáticamente</span><input type="checkbox" class="switch" id="cfg-autoremove" /></label></div>
@@ -181,6 +155,21 @@
             </div>
 
             <div class="card">
+              <h3>Atajos de teclado</h3>
+              <ul class="keys-list">
+                <li><kbd>Espacio</kbd> Girar / cerrar el anuncio</li>
+                <li><kbd>Enter</kbd> Finalizar el anuncio</li>
+                <li><kbd>C</kbd> Lanzar más confeti</li>
+                <li><kbd>M</kbd> Música (encender / apagar)</li>
+                <li><kbd>A</kbd> Aplausos</li>
+                <li><kbd>P</kbd> Modo presentación</li>
+                <li><kbd>G</kbd> Pantalla de ganadores</li>
+                <li><kbd>S</kbd> Silenciar</li>
+              </ul>
+              <p class="muted">No se muestran en pantalla: el público solo ve la ruleta.</p>
+            </div>
+
+            <div class="card">
               <h3>Respaldo</h3>
               <div class="row-btns">
                 <button class="secondary-btn" id="btn-export-config">Exportar configuración</button>
@@ -202,15 +191,54 @@
             <svg class="ico chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
           </button>
           <div class="acc-body">
-            <span class="field-label">Temas</span>
-            <div class="themes" id="themes"></div>
-
+            <!-- 1. Marca -->
+            <h4 class="group-title"><span>1</span> Marca</h4>
             <div class="img-row">
               <div class="thumb" id="logo-thumb"></div>
-              <div class="img-info"><strong>Logo</strong><span>Recomendado 300×300 px, PNG transparente o SVG</span></div>
+              <div class="img-info"><strong>Logo</strong><span>PNG transparente o SVG, mínimo 300 px</span></div>
               <label class="link-btn">Subir<input type="file" id="cfg-logo" accept="image/*" hidden /></label>
               <button class="link-btn muted-link" id="btn-remove-logo" hidden>Quitar</button>
             </div>
+            <div class="field">
+              <span class="field-label">Ubicación del logo</span>
+              <div class="seg" data-key="logoPos">
+                <button data-val="corner">Esquina</button><button data-val="center">Centro</button><button data-val="both">Ambos</button>
+              </div>
+            </div>
+            <div class="field">
+              <span class="field-label">Tamaño del logo</span>
+              <div class="seg" data-key="logoSize">
+                <button data-val="s">Pequeño</button><button data-val="m">Mediano</button><button data-val="l">Grande</button>
+              </div>
+            </div>
+            <div class="opt"><label class="switch-row"><span>Fondo blanco detrás del logo <small>(ayuda en fondos oscuros)</small></span><input type="checkbox" class="switch" id="cfg-logo-card" /></label></div>
+            <div class="opt"><label class="switch-row"><span>Logo en el centro de la rueda</span><input type="checkbox" class="switch" id="cfg-logo-hub" /></label></div>
+            <div class="img-row">
+              <div class="thumb wide" id="banner-thumb"></div>
+              <div class="img-info"><strong>Banner superior</strong><span>Franja a todo el ancho, recomendado 1920×200 px</span></div>
+              <label class="link-btn">Subir<input type="file" id="cfg-banner" accept="image/*" hidden /></label>
+              <button class="link-btn muted-link" id="btn-remove-banner" hidden>Quitar</button>
+            </div>
+
+            <!-- 2. Textos -->
+            <h4 class="group-title"><span>2</span> Textos del evento</h4>
+            <div class="opt">
+              <label class="switch-row"><span>Título</span><input type="checkbox" class="switch" id="cfg-show-title" /></label>
+              <input class="reveal" id="cfg-title" placeholder="Gran Sorteo" />
+            </div>
+            <div class="opt">
+              <label class="switch-row"><span>Descripción</span><input type="checkbox" class="switch" id="cfg-show-subtitle" /></label>
+              <input class="reveal" id="cfg-subtitle" placeholder="¡Mucha suerte!" />
+            </div>
+            <div class="opt">
+              <label class="switch-row"><span>Botón Girar</span><input type="checkbox" class="switch" id="cfg-show-button" /></label>
+              <input class="reveal" id="cfg-button" placeholder="GIRAR" />
+            </div>
+
+            <!-- 3. Colores -->
+            <h4 class="group-title"><span>3</span> Colores y fondo</h4>
+            <span class="field-label">Temas</span>
+            <div class="themes" id="themes"></div>
             <div class="img-row">
               <div class="thumb wide" id="bg-thumb"></div>
               <div class="img-info"><strong>Imagen de fondo</strong><span>Recomendado 1920×1080 px</span></div>
@@ -221,7 +249,6 @@
             <div class="color-row"><span>Color de fondo</span><div class="color-field"><input class="hex" data-color="cfg-bg" maxlength="7" /><input type="color" id="cfg-bg" /></div></div>
             <div class="color-row"><span>Texto</span><div class="color-field"><input class="hex" data-color="cfg-text" maxlength="7" /><input type="color" id="cfg-text" /></div></div>
             <div class="opt"><label class="switch-row"><span>Luces en el borde de la rueda</span><input type="checkbox" class="switch" id="cfg-lights" /></label></div>
-            <div class="opt"><label class="switch-row"><span>Logo en el centro de la rueda</span><input type="checkbox" class="switch" id="cfg-logo-hub" /></label></div>
 
             <div class="opt"><label class="switch-row"><span><strong>Opciones avanzadas</strong></span><input type="checkbox" class="switch" id="cfg-advanced" /></label></div>
             <div id="adv-design" hidden>
@@ -288,6 +315,21 @@
 
     <!-- RUEDA -->
     <section class="stage" id="stage">
+      <!-- Esquinas flotantes: no ocupan alto, así la rueda aprovecha toda la pantalla -->
+      <div class="corner corner-left brand" id="brand">
+        <img class="logo" id="brand-logo" alt="Logo" hidden />
+      </div>
+      <div class="corner corner-right top-actions">
+        <span class="counter-pill"><strong id="count-active">0</strong> participantes</span>
+        <button class="icon-btn" id="btn-winners-top" title="Pantalla de ganadores (G)">🏆</button>
+        <button class="icon-btn" id="btn-sound" title="Sonido (S)">🔊</button>
+        <button class="icon-btn" id="btn-present" title="Modo presentación (P)">⛶</button>
+      </div>
+      <div class="event-head" id="event-head">
+        <img class="logo" id="center-logo" alt="Logo" hidden />
+        <h1 id="event-title">Gran Sorteo</h1>
+        <p id="event-subtitle">¡Mucha suerte a todos!</p>
+      </div>
       <div class="prize-pill" id="prize-pill" hidden><span>Premio</span><strong id="prize-next"></strong></div>
       <div class="ticker" id="ticker">
         <span class="ticker-label">Girando…</span>
@@ -306,7 +348,6 @@
       </div>
 
       <button class="spin-btn" id="btn-spin">GIRAR</button>
-      <p class="hint">Espacio = girar · C = confeti · M = música · A = aplausos · P = presentación · G = ganadores</p>
       <div class="palette-bar" id="palette-bar" title="Cambiar tema"></div>
     </section>
   </main>
@@ -320,12 +361,6 @@
       <h2 id="winner-name">—</h2>
       <p id="winner-extra" class="winner-extra"></p>
       <button class="finish-btn" id="btn-finish">Finalizar</button>
-      <div class="fx-keys" id="fx-keys">
-        <button data-fx="confetti" title="Lanzar más confeti"><kbd>C</kbd> Confeti</button>
-        <button data-fx="music" title="Activar / detener música"><kbd>M</kbd> Música</button>
-        <button data-fx="applause" title="Aplausos"><kbd>A</kbd> Aplausos</button>
-        <span class="fx-hint"><kbd>Enter</kbd> Finalizar</span>
-      </div>
     </div>
   </div>
 

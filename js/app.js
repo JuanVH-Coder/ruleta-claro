@@ -89,6 +89,9 @@
     sound: true,
     showExtra: true,
     logoHub: true,
+    logoPos: 'corner',   // corner | center | both
+    logoSize: 'm',       // s | m | l
+    logoCard: true,      // fondo blanco detrás del logo
     showTitle: true,
     showSubtitle: true,
     showButton: true,
@@ -102,7 +105,7 @@
 
   const state = {
     config: { ...DEFAULTS },
-    images: { logo: null, bg: null },
+    images: { logo: null, bg: null, banner: null },
     participants: [], // { id, pid?, display, extra, row }  (pid = misma persona con varias entradas)
     winners: [],      // { display, extra, row, at, prize }
     pending: null,    // importación en curso
@@ -334,8 +337,10 @@
     const next = nextPrize();
     $('count-prizes').textContent = `(${list.length})`;
     const pill = $('prize-pill');
-    pill.hidden = !(state.config.showPrize && list.length);
-    $('prize-next').textContent = next || 'Todos los premios fueron sorteados';
+    const wasHidden = pill.hidden;
+    pill.hidden = !(state.config.showPrize && next); // al acabarse los premios, la pastilla desaparece
+    $('prize-next').textContent = next || '';
+    if (wasHidden !== pill.hidden) fitWheel();
     $('next-prize-panel').innerHTML = list.length
       ? (next
         ? `Próximo premio (${Math.min(state.winners.length + 1, list.length)} de ${list.length}): <strong>${escapeHtml(next)}</strong>`
@@ -659,7 +664,19 @@
     $('adv-design').hidden = !c.advanced;
 
     const logo = state.images.logo;
-    $('brand-logo').hidden = !logo; if (logo) $('brand-logo').src = logo;
+    const pos = c.logoPos || 'corner';
+    const cornerLogo = !!logo && (pos === 'corner' || pos === 'both');
+    const centerLogo = !!logo && (pos === 'center' || pos === 'both');
+    $('brand-logo').hidden = !cornerLogo; if (cornerLogo) $('brand-logo').src = logo;
+    $('center-logo').hidden = !centerLogo; if (centerLogo) $('center-logo').src = logo;
+    $('event-head').hidden = !centerLogo && $('event-title').hidden && $('event-subtitle').hidden;
+    document.body.dataset.logoSize = c.logoSize || 'm';
+    document.body.classList.toggle('logo-card', !!c.logoCard);
+    const banner = state.images.banner;
+    $('top-banner').hidden = !banner; if (banner) $('banner-img').src = banner;
+    $('banner-thumb').style.backgroundImage = banner ? `url(${banner})` : '';
+    $('banner-thumb').classList.toggle('has', !!banner);
+    $('btn-remove-banner').hidden = !banner;
     $('modal-logo').hidden = !logo; if (logo) $('modal-logo').src = logo;
     $('ws-logo').hidden = !logo; if (logo) $('ws-logo').src = logo;
     const hubLogo = logo && c.logoHub;
@@ -692,6 +709,33 @@
         pointer: c.pointerPos, lights: c.lights, lightColor: c.light,
       });
     }
+    fitWheel();
+  }
+
+  // Ajusta el tamaño de la rueda al espacio libre del escenario, dejando sitio para la flecha
+  // (así nunca se monta sobre el título o el contador).
+  function fitWheel() {
+    const stage = $('stage'), wrap = $('wheel-wrap');
+    if (window.innerWidth <= 1000) { wrap.style.width = ''; wrap.style.marginTop = ''; return; }
+    const cs = getComputedStyle(stage);
+    const gap = parseFloat(cs.rowGap) || 0;
+    let used = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    for (const el of stage.children) {
+      if (el === wrap) continue;
+      const st = getComputedStyle(el);
+      if (st.display === 'none' || st.position === 'absolute') continue;
+      used += el.offsetHeight + gap;
+    }
+    const ptrTop = state.config.pointerPos !== 'right';
+    const maxW = Math.min(stage.clientWidth * 0.9, 860);
+    let w = Math.min(stage.clientHeight - used, maxW);
+    for (let k = 0; k < 2; k++) { // la flecha mide ~7,5 % del ancho de la rueda
+      const ptrH = Math.min(62, Math.max(34, w * 0.075)) * (80 / 60);
+      const over = ptrTop ? ptrH * 0.9 : 0;
+      w = Math.min(stage.clientHeight - used - over, maxW - (ptrTop ? 0 : ptrH));
+      wrap.style.marginTop = Math.round(over) + 'px';
+    }
+    wrap.style.width = Math.max(240, Math.floor(w)) + 'px';
   }
 
   const FORM = {
@@ -701,7 +745,7 @@
     'cfg-slices': 'slices', 'cfg-slice-text': 'sliceText', 'cfg-light': 'light',
     'cfg-labels': 'labels', 'cfg-visible': 'visible',
     'cfg-autoremove': 'autoremove', 'cfg-confetti': 'confetti', 'cfg-sound': 'sound',
-    'cfg-show-extra': 'showExtra', 'cfg-logo-hub': 'logoHub',
+    'cfg-show-extra': 'showExtra', 'cfg-logo-hub': 'logoHub', 'cfg-logo-card': 'logoCard',
     'cfg-show-title': 'showTitle', 'cfg-show-subtitle': 'showSubtitle', 'cfg-show-button': 'showButton',
     'cfg-multiply': 'multiply', 'cfg-lights': 'lights', 'cfg-advanced': 'advanced',
     'cfg-prizes': 'prizes', 'cfg-show-prize': 'showPrize',
@@ -846,7 +890,7 @@
     document.body.classList.toggle('present', on);
     if (on && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
     if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    setTimeout(() => wheel.resize(), 60);
+    setTimeout(() => { fitWheel(); wheel.resize(); }, 60);
   }
 
   // ---------- Eventos ----------
@@ -859,7 +903,7 @@
     $('btn-spin').addEventListener('click', spin);
     $('hub').addEventListener('click', spin);
     $('btn-finish').addEventListener('click', closeModal);
-    $('fx-keys').addEventListener('click', (e) => { const b = e.target.closest('[data-fx]'); if (b) fx(b.dataset.fx); });
+    window.addEventListener('resize', () => { clearTimeout(fitWheel._t); fitWheel._t = setTimeout(fitWheel, 80); });
     $('winner-modal').addEventListener('click', (e) => { if (e.target.id === 'winner-modal') closeModal(); });
 
     const dz = $('dropzone');
@@ -929,6 +973,13 @@
     });
     $('btn-remove-logo').addEventListener('click', () => { state.images.logo = null; applyConfig(false); saveImages(); });
     $('btn-remove-bg').addEventListener('click', () => { state.images.bg = null; applyConfig(false); saveImages(); });
+    $('cfg-banner').addEventListener('change', async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      state.images.banner = await readImage(f, 2400); applyConfig(false); saveImages(); e.target.value = '';
+    });
+    $('btn-remove-banner').addEventListener('click', () => { state.images.banner = null; applyConfig(false); saveImages(); });
+    // Al cargar una imagen el alto cambia: reajustar la rueda
+    ['banner-img', 'brand-logo', 'center-logo'].forEach((id) => $(id).addEventListener('load', fitWheel));
 
     $('btn-export-config').addEventListener('click', () =>
       download('ruleta-config.json', JSON.stringify({ config: state.config, images: state.images }, null, 2), 'application/json'));
