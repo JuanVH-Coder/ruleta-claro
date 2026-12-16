@@ -21,4 +21,5 @@ Ruleta web para sorteos en eventos de marca (APX TECH para Claro). Prioridad #1:
 
 ## Probar
 - Abrir `index.html`, cargar `ejemplo_participantes.xlsx` (620 filas), girar.
+- Prueba corta: `pruebas/prueba_60_participantes.xlsx` (o `.csv`): 60 personas FICTICIAS; la rueda muestra los 60 nombres (config `visible: 60`). Trae columnas de cédula, correo y celular falsas para comprobar que nunca salen en pantalla.
 - En consola: `__ruleta.state`, `__ruleta.spin()`.

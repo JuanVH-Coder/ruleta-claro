@@ -85,8 +85,9 @@
   const CLIENT_PRESET = {
     ...THEMES['Amarillo y Negro'],
     theme: 'Amarillo y Negro',
-    logoPos: 'center',
+    logoPos: 'banner',
     logoSize: 'l',
+    visible: 60,
     logoCard: false,
     logoHub: false,
     upperNames: true,
@@ -110,7 +111,7 @@
     sound: true,
     showExtra: true,
     logoHub: true,
-    logoPos: 'corner',   // corner | center | both
+    logoPos: 'banner',   // banner (franja superior) | center (sobre la ruleta) | none
     logoSize: 'm',       // s | m | l
     logoCard: true,      // fondo blanco detrás del logo
     logoKnockout: false, // quitar el fondo sólido del logo (p. ej. logo blanco sobre negro)
@@ -118,7 +119,7 @@
     showTitle: true,
     showSubtitle: true,
     showButton: false,   // el botón GIRAR es el del centro de la rueda
-    cfgVersion: 3,
+    cfgVersion: 4,
     ...CLIENT_PRESET,
     multiply: false,
     pointerPos: 'top',
@@ -187,8 +188,9 @@
       const d = JSON.parse(localStorage.getItem(STORE) || 'null');
       if (d) {
         state.config = { ...DEFAULTS, ...d.config };
-        // v3: se aplica una vez el diseño del cliente a configuraciones guardadas con versiones anteriores
-        if (!(d.config && d.config.cfgVersion >= 3)) Object.assign(state.config, CLIENT_PRESET, { cfgVersion: 3 });
+        // v4: se aplica una vez el diseño del cliente (logo en la franja superior, sin título)
+        // a configuraciones guardadas con versiones anteriores
+        if (!(d.config && d.config.cfgVersion >= 4)) Object.assign(state.config, CLIENT_PRESET, { cfgVersion: 4 });
         state.participants = d.participants || [];
         state.winners = d.winners || [];
       }
@@ -697,16 +699,17 @@
     // En la página se usa la versión sin fondo si está activada; en el anuncio (tarjeta blanca) y en el centro
     // de la rueda se usa la original, para que un logo blanco no desaparezca sobre blanco.
     const logo = c.logoKnockout && state.images.logoKO ? state.images.logoKO : rawLogo;
-    const pos = c.logoPos || 'corner';
-    const cornerLogo = !!logo && (pos === 'corner' || pos === 'both');
-    const centerLogo = !!logo && (pos === 'center' || pos === 'both');
-    $('brand-logo').hidden = !cornerLogo; if (cornerLogo) $('brand-logo').src = logo;
+    const pos = ({ corner: 'banner', both: 'banner' })[c.logoPos] || c.logoPos || 'banner';
+    const banner = state.images.banner;
+    // En la franja superior va la imagen de banner si se subió una; si no, el logo.
+    const bandLogo = !!logo && pos === 'banner' && !banner;
+    const centerLogo = !!logo && pos === 'center';
+    $('band-logo').hidden = !bandLogo; if (bandLogo) $('band-logo').src = logo;
     $('center-logo').hidden = !centerLogo; if (centerLogo) $('center-logo').src = logo;
     $('event-head').hidden = !centerLogo && $('event-title').hidden && $('event-subtitle').hidden;
     document.body.dataset.logoSize = c.logoSize || 'm';
     document.body.classList.toggle('logo-card', !!c.logoCard);
-    const banner = state.images.banner;
-    $('top-banner').hidden = !banner; if (banner) $('banner-img').src = banner;
+    $('banner-img').hidden = !banner; if (banner) $('banner-img').src = banner;
     $('banner-thumb').style.backgroundImage = banner ? `url(${banner})` : '';
     $('banner-thumb').classList.toggle('has', !!banner);
     $('btn-remove-banner').hidden = !banner;
@@ -1084,7 +1087,7 @@
     });
     $('btn-remove-banner').addEventListener('click', () => { state.images.banner = null; applyConfig(false); saveImages(); });
     // Al cargar una imagen el alto cambia: reajustar la rueda
-    ['banner-img', 'brand-logo', 'center-logo'].forEach((id) => $(id).addEventListener('load', fitWheel));
+    ['banner-img', 'band-logo', 'center-logo'].forEach((id) => $(id).addEventListener('load', fitWheel));
 
     $('btn-export-config').addEventListener('click', () =>
       download('ruleta-config.json', JSON.stringify({ config: state.config, images: state.images }, null, 2), 'application/json'));

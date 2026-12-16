@@ -27,19 +27,26 @@ body {
   display: flex; flex-direction: column; height: 100vh;
 }
 
-/* Banner superior de marca */
-.top-banner { flex: none; width: 100%; box-shadow: 0 4px 18px rgba(0,0,0,.25); }
-.top-banner[hidden] { display: none; }
-.top-banner img { display: block; width: 100%; height: clamp(56px, 14vh, 180px); object-fit: cover; object-position: center; }
+/* Franja superior de marca: logo (o imagen de banner) centrado, botones en la esquina derecha */
+.topband {
+  flex: none; position: relative; width: 100%; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center;
+  min-height: 72px; padding: 12px 28px;
+  background: var(--bg); box-shadow: 0 4px 18px rgba(0,0,0,.35);
+  border-bottom: 2px solid color-mix(in srgb, var(--btn-bg) 55%, transparent);
+}
+.topband .band-img { display: block; width: 100%; height: clamp(64px, 12vh, 130px); object-fit: contain; }
+.topband .band-img[hidden] { display: none; }
+#band-logo { max-width: 46vw; height: clamp(48px, 8vh, 88px); }
+body[data-logo-size="s"] #band-logo { height: clamp(36px, 5.5vh, 60px); }
+body[data-logo-size="l"] #band-logo { height: clamp(60px, 11vh, 120px); }
+.topband .top-actions { position: absolute; top: 50%; right: 24px; transform: translateY(-50%); z-index: 5; }
 
 /* Logos (esquina / centro): tamaño según config.logoSize */
 .logo { display: block; object-fit: contain; }
 .logo[hidden] { display: none; }
-#brand-logo { max-width: 260px; height: 64px; }
 #center-logo { max-width: 340px; height: 88px; margin: 0 auto 8px; }
-body[data-logo-size="s"] #brand-logo { height: 46px; }
 body[data-logo-size="s"] #center-logo { height: 60px; }
-body[data-logo-size="l"] #brand-logo { height: 92px; max-width: 340px; }
 body[data-logo-size="l"] #center-logo { height: 124px; max-width: 460px; }
 body.logo-card .logo {
   background: #fff; padding: 8px 14px; border-radius: 14px; box-shadow: 0 6px 18px rgba(0,0,0,.22);
@@ -62,14 +69,9 @@ input, select, textarea { font-family: var(--ui-font); font-size: 14px; }
   display: flex; align-items: center; justify-content: space-between;
   padding: 12px 28px; gap: 16px;
 }
-.brand { display: flex; align-items: center; gap: 16px; min-width: 0; }
 
 /* Título del evento: centrado sobre la ruleta */
 .event-head { text-align: center; max-width: max(42%, calc(100% - 700px)); }
-/* Esquinas flotantes del escenario (logo a la izquierda, contador y botones a la derecha) */
-.corner { position: absolute; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; }
-.corner-left { left: 0; }
-.corner-right { right: 0; }
 .event-head[hidden] { display: none; }
 .event-head h1 {
   margin: 0; font-size: clamp(26px, 3.2vw, 52px); font-weight: 900; line-height: 1.05; letter-spacing: .3px;
@@ -519,7 +521,8 @@ body.present .stage { padding-bottom: 0; }
   body { display: block; height: auto; }
   .layout { grid-template-columns: 1fr; height: auto; }
   .stage { order: -1; padding-bottom: 50px; }
-  .corner { position: static; align-self: stretch; justify-content: space-between; }
+  .topband { flex-wrap: wrap; gap: 10px; }
+  .topband .top-actions { position: static; transform: none; }
   .wheel-wrap { width: min(90vw, 560px); }
   .panel { max-height: none; }
 }

@@ -10,7 +10,17 @@
 <body>
   <div id="bg-layer"></div>
 
-  <div class="top-banner" id="top-banner" hidden><img id="banner-img" alt="" /></div>
+  <!-- Franja superior: logo (o imagen de banner) centrado y los botones en la esquina derecha -->
+  <header class="topband" id="topband">
+    <img class="band-img" id="banner-img" alt="" hidden />
+    <img class="logo" id="band-logo" alt="Logo" hidden />
+    <div class="top-actions">
+      <span class="counter-pill"><strong id="count-active">0</strong> participantes</span>
+      <button class="icon-btn" id="btn-winners-top" title="Pantalla de ganadores (G)">🏆</button>
+      <button class="icon-btn" id="btn-sound" title="Sonido (S)">🔊</button>
+      <button class="icon-btn" id="btn-present" title="Modo presentación (P)">⛶</button>
+    </div>
+  </header>
 
   <main class="layout">
     <!-- PANEL -->
@@ -203,7 +213,7 @@
             <div class="field">
               <span class="field-label">Ubicación del logo</span>
               <div class="seg" data-key="logoPos">
-                <button data-val="corner">Esquina</button><button data-val="center">Centro</button><button data-val="both">Ambos</button>
+                <button data-val="banner">Franja superior</button><button data-val="center">Sobre la ruleta</button><button data-val="none">Sin logo</button>
               </div>
             </div>
             <div class="field">
@@ -217,7 +227,7 @@
             <div class="opt"><label class="switch-row"><span>Logo en el centro de la rueda</span><input type="checkbox" class="switch" id="cfg-logo-hub" /></label></div>
             <div class="img-row">
               <div class="thumb wide" id="banner-thumb"></div>
-              <div class="img-info"><strong>Banner superior</strong><span>Franja a todo el ancho, recomendado 1920×200 px</span></div>
+              <div class="img-info"><strong>Imagen de la franja</strong><span>Opcional: reemplaza el logo en la franja superior (1920×200 px)</span></div>
               <label class="link-btn">Subir<input type="file" id="cfg-banner" accept="image/*" hidden /></label>
               <button class="link-btn muted-link" id="btn-remove-banner" hidden>Quitar</button>
             </div>
@@ -318,16 +328,6 @@
 
     <!-- RUEDA -->
     <section class="stage" id="stage">
-      <!-- Esquinas flotantes: no ocupan alto, así la rueda aprovecha toda la pantalla -->
-      <div class="corner corner-left brand" id="brand">
-        <img class="logo" id="brand-logo" alt="Logo" hidden />
-      </div>
-      <div class="corner corner-right top-actions">
-        <span class="counter-pill"><strong id="count-active">0</strong> participantes</span>
-        <button class="icon-btn" id="btn-winners-top" title="Pantalla de ganadores (G)">🏆</button>
-        <button class="icon-btn" id="btn-sound" title="Sonido (S)">🔊</button>
-        <button class="icon-btn" id="btn-present" title="Modo presentación (P)">⛶</button>
-      </div>
       <div class="event-head" id="event-head">
         <img class="logo" id="center-logo" alt="Logo" hidden />
         <h1 id="event-title">Gran Sorteo</h1>
