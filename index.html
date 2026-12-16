@@ -10,9 +10,8 @@
 <body>
   <div id="bg-layer"></div>
 
-  <!-- Franja superior: logo (o imagen de banner) centrado y los botones en la esquina derecha -->
+  <!-- Encabezado: logo grande centrado y los botones en la esquina superior derecha -->
   <header class="topband" id="topband">
-    <img class="band-img" id="banner-img" alt="" hidden />
     <img class="logo" id="band-logo" alt="Logo" hidden />
     <div class="top-actions">
       <span class="counter-pill"><strong id="count-active">0</strong> participantes</span>
@@ -213,7 +212,7 @@
             <div class="field">
               <span class="field-label">Ubicación del logo</span>
               <div class="seg" data-key="logoPos">
-                <button data-val="banner">Franja superior</button><button data-val="center">Sobre la ruleta</button><button data-val="none">Sin logo</button>
+                <button data-val="banner">Arriba</button><button data-val="center">Sobre la ruleta</button><button data-val="none">Sin logo</button>
               </div>
             </div>
             <div class="field">
@@ -225,12 +224,7 @@
             <div class="opt"><label class="switch-row"><span>Quitar el fondo del logo <small>(ideal para logos blancos sobre negro)</small></span><input type="checkbox" class="switch" id="cfg-logo-knockout" /></label></div>
             <div class="opt"><label class="switch-row"><span>Fondo blanco detrás del logo <small>(para logos de color sobre fondo oscuro)</small></span><input type="checkbox" class="switch" id="cfg-logo-card" /></label></div>
             <div class="opt"><label class="switch-row"><span>Logo en el centro de la rueda</span><input type="checkbox" class="switch" id="cfg-logo-hub" /></label></div>
-            <div class="img-row">
-              <div class="thumb wide" id="banner-thumb"></div>
-              <div class="img-info"><strong>Imagen de la franja</strong><span>Opcional: reemplaza el logo en la franja superior (1920×200 px)</span></div>
-              <label class="link-btn">Subir<input type="file" id="cfg-banner" accept="image/*" hidden /></label>
-              <button class="link-btn muted-link" id="btn-remove-banner" hidden>Quitar</button>
-            </div>
+
 
             <!-- 2. Textos -->
             <h4 class="group-title"><span>2</span> Textos del evento</h4>
@@ -252,6 +246,12 @@
             <h4 class="group-title"><span>3</span> Colores y fondo</h4>
             <span class="field-label">Temas</span>
             <div class="themes" id="themes"></div>
+            <div class="field">
+              <span class="field-label">Estilo del fondo</span>
+              <div class="seg" data-key="bgStyle">
+                <button data-val="brillo">Brillo</button><button data-val="rayos">Rayos</button><button data-val="escenario">Escenario</button><button data-val="puntos">Puntos</button>
+              </div>
+            </div>
             <div class="img-row">
               <div class="thumb wide" id="bg-thumb"></div>
               <div class="img-info"><strong>Imagen de fondo</strong><span>Recomendado 1920×1080 px</span></div>
@@ -359,7 +359,7 @@
   <div class="modal" id="winner-modal" hidden>
     <div class="modal-card">
       <img id="modal-logo" alt="" hidden />
-      <p class="modal-kicker">🎉 ¡Tenemos ganador! 🎉</p>
+      <p class="modal-kicker">¡Tenemos ganador!</p>
       <p class="modal-prize" id="winner-prize" hidden></p>
       <h2 id="winner-name">—</h2>
       <p id="winner-extra" class="winner-extra"></p>

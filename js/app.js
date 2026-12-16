@@ -94,6 +94,7 @@
     showTitle: false,
     showSubtitle: false,
     showButton: false,
+    bgStyle: 'brillo',   // brillo | rayos | escenario | puntos
   };
 
   const DEFAULTS = {
@@ -111,7 +112,7 @@
     sound: true,
     showExtra: true,
     logoHub: true,
-    logoPos: 'banner',   // banner (franja superior) | center (sobre la ruleta) | none
+    logoPos: 'banner',   // banner (arriba, grande) | center (sobre la ruleta) | none
     logoSize: 'm',       // s | m | l
     logoCard: true,      // fondo blanco detrás del logo
     logoKnockout: false, // quitar el fondo sólido del logo (p. ej. logo blanco sobre negro)
@@ -131,7 +132,7 @@
 
   const state = {
     config: { ...DEFAULTS },
-    images: { logo: null, bg: null, banner: null },
+    images: { logo: null, bg: null },
     participants: [], // { id, pid?, display, extra, row }  (pid = misma persona con varias entradas)
     winners: [],      // { display, extra, row, at, prize }
     pending: null,    // importación en curso
@@ -200,7 +201,7 @@
         state.winners = d.winners || [];
       }
       const im = JSON.parse(localStorage.getItem(STORE_IMG) || 'null');
-      if (im) state.images = im;
+      if (im) { delete im.banner; state.images = im; } // el banner superior ya no existe: el logo va solo y grande
     } catch (e) { /* almacenamiento no disponible */ }
   }
 
@@ -710,19 +711,14 @@
     // de la rueda se usa la original, para que un logo blanco no desaparezca sobre blanco.
     const logo = c.logoKnockout && state.images.logoKO ? state.images.logoKO : rawLogo;
     const pos = ({ corner: 'banner', both: 'banner' })[c.logoPos] || c.logoPos || 'banner';
-    const banner = state.images.banner;
-    // En la franja superior va la imagen de banner si se subió una; si no, el logo.
-    const bandLogo = !!logo && pos === 'banner' && !banner;
+    const bandLogo = !!logo && pos === 'banner';
     const centerLogo = !!logo && pos === 'center';
     $('band-logo').hidden = !bandLogo; if (bandLogo) $('band-logo').src = logo;
     $('center-logo').hidden = !centerLogo; if (centerLogo) $('center-logo').src = logo;
     $('event-head').hidden = !centerLogo && $('event-title').hidden && $('event-subtitle').hidden;
     document.body.dataset.logoSize = c.logoSize || 'm';
     document.body.classList.toggle('logo-card', !!c.logoCard);
-    $('banner-img').hidden = !banner; if (banner) $('banner-img').src = banner;
-    $('banner-thumb').style.backgroundImage = banner ? `url(${banner})` : '';
-    $('banner-thumb').classList.toggle('has', !!banner);
-    $('btn-remove-banner').hidden = !banner;
+    document.body.dataset.bg = c.bgStyle || 'brillo';
     $('modal-logo').hidden = !rawLogo; if (rawLogo) $('modal-logo').src = rawLogo;
     $('ws-logo').hidden = !logo; if (logo) $('ws-logo').src = logo;
     const hubLogo = rawLogo && c.logoHub;
@@ -1091,13 +1087,8 @@
       state.images.logoKO = null; applyConfig(false); saveImages();
     });
     $('btn-remove-bg').addEventListener('click', () => { state.images.bg = null; applyConfig(false); saveImages(); });
-    $('cfg-banner').addEventListener('change', async (e) => {
-      const f = e.target.files[0]; if (!f) return;
-      state.images.banner = await readImage(f, 2400); applyConfig(false); saveImages(); e.target.value = '';
-    });
-    $('btn-remove-banner').addEventListener('click', () => { state.images.banner = null; applyConfig(false); saveImages(); });
     // Al cargar una imagen el alto cambia: reajustar la rueda
-    ['banner-img', 'band-logo', 'center-logo'].forEach((id) => $(id).addEventListener('load', fitWheel));
+    ['band-logo', 'center-logo'].forEach((id) => $(id).addEventListener('load', fitWheel));
 
     $('btn-export-config').addEventListener('click', () =>
       download('ruleta-config.json', JSON.stringify({ config: state.config, images: state.images }, null, 2), 'application/json'));
