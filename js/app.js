@@ -94,7 +94,8 @@
     showTitle: false,
     showSubtitle: false,
     showButton: false,
-    bgStyle: 'brillo',   // brillo | rayos | escenario | puntos
+    bgStyle: 'lineas',   // lineas | cintas | haces | pinceladas (assets/fondos/*.jpg) | brillo (liso)
+    pointerPos: 'right',
   };
 
   const DEFAULTS = {
@@ -120,10 +121,9 @@
     showTitle: true,
     showSubtitle: true,
     showButton: false,   // el botón GIRAR es el del centro de la rueda
-    cfgVersion: 5,
+    cfgVersion: 6,
     ...CLIENT_PRESET,
     multiply: false,
-    pointerPos: 'top',
     lights: true,
     prizes: '',
     showPrize: true,
@@ -196,6 +196,10 @@
         if (state.config.cfgVersion < 5) {
           if (!state.config.title || state.config.title === 'Gran Sorteo Claro') state.config.title = DEFAULTS.title;
           state.config.cfgVersion = 5;
+        }
+        // v6: referencia del cliente: logo arriba a la izquierda, flecha a la derecha y fondo con imagen
+        if (state.config.cfgVersion < 6) {
+          Object.assign(state.config, { logoPos: 'banner', pointerPos: 'right', bgStyle: 'lineas', cfgVersion: 6 });
         }
         state.participants = d.participants || [];
         state.winners = d.winners || [];

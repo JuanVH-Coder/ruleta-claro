@@ -10,9 +10,14 @@
 <body>
   <div id="bg-layer"></div>
 
-  <!-- Encabezado: logo grande centrado y los botones en la esquina superior derecha -->
+  <!-- Encabezado en una sola fila: logo a la izquierda, nombre del evento (y el nombre que va saliendo
+       al girar) en el centro, y los botones a la derecha. Así la rueda aprovecha casi toda la pantalla. -->
   <header class="topband" id="topband">
     <img class="logo" id="band-logo" alt="Logo" hidden />
+    <div class="ticker" id="ticker">
+      <span class="ticker-label">Girando…</span>
+      <span class="ticker-name" id="ticker-name">Carga tu Excel para empezar</span>
+    </div>
     <div class="top-actions">
       <span class="counter-pill"><strong id="count-active">0</strong> participantes</span>
       <button class="icon-btn" id="btn-winners-top" title="Pantalla de ganadores (G)">🏆</button>
@@ -212,7 +217,7 @@
             <div class="field">
               <span class="field-label">Ubicación del logo</span>
               <div class="seg" data-key="logoPos">
-                <button data-val="banner">Arriba</button><button data-val="center">Sobre la ruleta</button><button data-val="none">Sin logo</button>
+                <button data-val="banner">Esquina superior</button><button data-val="center">Sobre la ruleta</button><button data-val="none">Sin logo</button>
               </div>
             </div>
             <div class="field">
@@ -248,8 +253,12 @@
             <div class="themes" id="themes"></div>
             <div class="field">
               <span class="field-label">Estilo del fondo</span>
-              <div class="seg" data-key="bgStyle">
-                <button data-val="brillo">Brillo</button><button data-val="rayos">Rayos</button><button data-val="escenario">Escenario</button><button data-val="puntos">Puntos</button>
+              <div class="seg bg-picks" data-key="bgStyle">
+                <button data-val="lineas" title="Líneas doradas" style="background-image:url(assets/fondos/lineas.jpg)"><span>Líneas</span></button>
+                <button data-val="cintas" title="Cintas doradas" style="background-image:url(assets/fondos/cintas.jpg)"><span>Cintas</span></button>
+                <button data-val="haces" title="Haces dorados" style="background-image:url(assets/fondos/haces.jpg)"><span>Haces</span></button>
+                <button data-val="pinceladas" title="Pinceladas doradas" style="background-image:url(assets/fondos/pinceladas.jpg)"><span>Pinceladas</span></button>
+                <button data-val="brillo" title="Solo color, sin imagen"><span>Liso</span></button>
               </div>
             </div>
             <div class="img-row">
@@ -334,10 +343,6 @@
         <p id="event-subtitle">¡Mucha suerte a todos!</p>
       </div>
       <div class="prize-pill" id="prize-pill" hidden><span>Premio</span><strong id="prize-next"></strong></div>
-      <div class="ticker" id="ticker">
-        <span class="ticker-label">Girando…</span>
-        <span class="ticker-name" id="ticker-name">Carga tu Excel para empezar</span>
-      </div>
 
       <div class="wheel-wrap" id="wheel-wrap">
         <div class="pointer" id="pointer">
