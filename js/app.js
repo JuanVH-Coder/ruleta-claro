@@ -24,6 +24,12 @@
       border: '#DA291C', pointer: '#1A1A1A', slices: '#DA291C,#FFFFFF,#1A1A1A,#FFFFFF', sliceText: '#1A1A1A',
       btnBg: '#DA291C', btnText: '#FFFFFF', light: '#FFFFFF',
     },
+    // Referencia del cliente: amarillo #FFDB12, negro y blanco; centro amarillo con texto negro.
+    'Amarillo y Negro': {
+      primary: '#1A1A1A', secondary: '#FFDB12', bg: '#000000', text: '#FFFFFF',
+      border: '#FFDB12', pointer: '#FFFFFF', slices: '#FFDB12,#000000,#FFFFFF', sliceText: '#000000',
+      btnBg: '#FFDB12', btnText: '#000000', light: '#FFFFFF',
+    },
     'Fiesta': {
       primary: '#EF476F', secondary: '#FFD166', bg: '#14112B', text: '#FFFFFF',
       border: '#FFFFFF', pointer: '#FFD166', slices: '#EF476F,#FFD166,#06D6A0,#118AB2,#8338EC,#FF7F11', sliceText: '#FFFFFF',
@@ -92,9 +98,12 @@
     logoPos: 'corner',   // corner | center | both
     logoSize: 'm',       // s | m | l
     logoCard: true,      // fondo blanco detrás del logo
+    logoKnockout: false, // quitar el fondo sólido del logo (p. ej. logo blanco sobre negro)
+    upperNames: false,   // nombres en MAYÚSCULAS dentro de la rueda
     showTitle: true,
     showSubtitle: true,
-    showButton: true,
+    showButton: false,   // el botón GIRAR es el del centro de la rueda
+    cfgVersion: 2,
     multiply: false,
     pointerPos: 'top',
     lights: true,
@@ -141,6 +150,8 @@
   const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
   const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const personKey = (p) => p.pid || p.id;
+  // Texto que se pinta en la rueda (opcionalmente en mayúsculas, como la referencia del cliente)
+  const wheelLabel = (p) => (state.config.upperNames ? p.display.toLocaleUpperCase('es-CO') : p.display);
   const fmt = (n) => n.toLocaleString('es-CO');
 
   // ---------- Persistencia ----------
@@ -160,6 +171,8 @@
       const d = JSON.parse(localStorage.getItem(STORE) || 'null');
       if (d) {
         state.config = { ...DEFAULTS, ...d.config };
+        // v2: se quitó el botón GIRAR de abajo (queda el del centro de la rueda)
+        if (!(d.config && d.config.cfgVersion >= 2)) { state.config.showButton = false; state.config.cfgVersion = 2; }
         state.participants = d.participants || [];
         state.winners = d.winners || [];
       }
@@ -367,10 +380,10 @@
   function refreshWheel() {
     if (isWindowed()) {
       sampleSlots();
-      wheel.setLabels(state.slots.map((p) => p.display));
+      wheel.setLabels(state.slots.map(wheelLabel));
     } else {
       state.slots = null;
-      wheel.setLabels(state.participants.map((p) => p.display));
+      wheel.setLabels(state.participants.map(wheelLabel));
     }
     const persons = personCount();
     $('count-active').textContent = fmt(persons);
@@ -405,7 +418,7 @@
         const k = state.slots.length;
         target = (Math.max(0, wheel.indexAt()) + Math.floor(k / 2)) % k;
         state.slots[target] = winner;
-        wheel.setLabels(state.slots.map((p) => p.display));
+        wheel.setLabels(state.slots.map(wheelLabel));
       }
     }
     $('ticker').classList.add('spinning');
@@ -663,7 +676,10 @@
     $('wheel-wrap').classList.toggle('ptr-right', c.pointerPos === 'right');
     $('adv-design').hidden = !c.advanced;
 
-    const logo = state.images.logo;
+    const rawLogo = state.images.logo;
+    // En la página se usa la versión sin fondo si está activada; en el anuncio (tarjeta blanca) y en el centro
+    // de la rueda se usa la original, para que un logo blanco no desaparezca sobre blanco.
+    const logo = c.logoKnockout && state.images.logoKO ? state.images.logoKO : rawLogo;
     const pos = c.logoPos || 'corner';
     const cornerLogo = !!logo && (pos === 'corner' || pos === 'both');
     const centerLogo = !!logo && (pos === 'center' || pos === 'both');
@@ -677,11 +693,11 @@
     $('banner-thumb').style.backgroundImage = banner ? `url(${banner})` : '';
     $('banner-thumb').classList.toggle('has', !!banner);
     $('btn-remove-banner').hidden = !banner;
-    $('modal-logo').hidden = !logo; if (logo) $('modal-logo').src = logo;
+    $('modal-logo').hidden = !rawLogo; if (rawLogo) $('modal-logo').src = rawLogo;
     $('ws-logo').hidden = !logo; if (logo) $('ws-logo').src = logo;
-    const hubLogo = logo && c.logoHub;
+    const hubLogo = rawLogo && c.logoHub;
     $('hub-logo').hidden = !hubLogo; $('hub-text').hidden = !!hubLogo;
-    if (hubLogo) $('hub-logo').src = logo;
+    if (hubLogo) $('hub-logo').src = rawLogo;
     $('hub').style.background = hubLogo ? '#FFFFFF' : '';
     const bgUrl = state.images.bg ? `url(${state.images.bg})` : '';
     $('bg-layer').style.backgroundImage = bgUrl;
@@ -746,6 +762,7 @@
     'cfg-labels': 'labels', 'cfg-visible': 'visible',
     'cfg-autoremove': 'autoremove', 'cfg-confetti': 'confetti', 'cfg-sound': 'sound',
     'cfg-show-extra': 'showExtra', 'cfg-logo-hub': 'logoHub', 'cfg-logo-card': 'logoCard',
+    'cfg-logo-knockout': 'logoKnockout', 'cfg-upper-names': 'upperNames',
     'cfg-show-title': 'showTitle', 'cfg-show-subtitle': 'showSubtitle', 'cfg-show-button': 'showButton',
     'cfg-multiply': 'multiply', 'cfg-lights': 'lights', 'cfg-advanced': 'advanced',
     'cfg-prizes': 'prizes', 'cfg-show-prize': 'showPrize',
@@ -763,7 +780,11 @@
     if (COLOR_KEYS.includes(key)) state.config.theme = ''; // colores a mano: ya no es un tema predefinido
     applyConfig(WHEEL_KEYS.has(key));
     if (key === 'multiply') updatePreview();
-    if ((key === 'labels' || key === 'visible') && !wheel.spinning) refreshWheel();
+    if ((key === 'labels' || key === 'visible' || key === 'upperNames') && !wheel.spinning) refreshWheel();
+    if (key === 'logoKnockout' && v && state.images.logo && !state.images.logoKO) {
+      // logos subidos antes de esta versión: generar la versión sin fondo ahora
+      knockoutLogo(state.images.logo).then((ko) => { state.images.logoKO = ko; applyConfig(false); saveImages(); }).catch(() => {});
+    }
     if (persist) save();
   }
   function bindForm() {
@@ -812,6 +833,65 @@
     if (!THEMES[name]) return;
     Object.assign(state.config, THEMES[name], { theme: name });
     syncForm(); applyConfig(); save();
+  }
+
+  function loadImg(src) {
+    return new Promise((resolve, reject) => { const im = new Image(); im.onload = () => resolve(im); im.onerror = reject; im.src = src; });
+  }
+  const fileToDataURL = (file) => new Promise((resolve, reject) => {
+    const fr = new FileReader(); fr.onerror = reject; fr.onload = () => resolve(fr.result); fr.readAsDataURL(file);
+  });
+
+  // Logo: recorta automáticamente los márgenes de color uniforme (p. ej. un logo de 16000×9000 con mucho negro
+  // alrededor) para que se vea grande en pantalla. Devuelve PNG de máximo 900 px.
+  async function processLogo(file) {
+    const src = await fileToDataURL(file);
+    if (file.type === 'image/svg+xml') return src;
+    const img = await loadImg(src);
+    const k = Math.min(1, 2400 / Math.max(img.width, img.height));
+    const W = Math.max(1, Math.round(img.width * k)), H = Math.max(1, Math.round(img.height * k));
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const c = cv.getContext('2d', { willReadFrequently: true });
+    c.drawImage(img, 0, 0, W, H);
+    const d = c.getImageData(0, 0, W, H).data;
+    const bg = [d[0], d[1], d[2], d[3]]; // color de la esquina superior izquierda
+    const differs = (i) => Math.abs(d[i + 3] - bg[3]) > 24 ||
+      (d[i + 3] > 24 && Math.abs(d[i] - bg[0]) + Math.abs(d[i + 1] - bg[1]) + Math.abs(d[i + 2] - bg[2]) > 48);
+    let x0 = W, y0 = H, x1 = -1, y1 = -1;
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        if (differs((y * W + x) * 4)) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      }
+    }
+    if (x1 < 0) { x0 = 0; y0 = 0; x1 = W - 1; y1 = H - 1; } // imagen uniforme: no se recorta
+    const pad = Math.round(Math.max(x1 - x0, y1 - y0) * 0.04);
+    x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(W - 1, x1 + pad); y1 = Math.min(H - 1, y1 + pad);
+    const cw = x1 - x0 + 1, ch = y1 - y0 + 1;
+    const s = Math.min(1, 900 / Math.max(cw, ch));
+    const out = document.createElement('canvas'); out.width = Math.round(cw * s); out.height = Math.round(ch * s);
+    out.getContext('2d').drawImage(cv, x0, y0, cw, ch, 0, 0, out.width, out.height);
+    return out.toDataURL('image/png');
+  }
+
+  // Quita el fondo sólido del logo (el color de las esquinas) y recupera el color real en los bordes suaves.
+  async function knockoutLogo(src) {
+    if (!src || src.startsWith('data:image/svg')) return src;
+    const img = await loadImg(src);
+    const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height;
+    const c = cv.getContext('2d', { willReadFrequently: true });
+    c.drawImage(img, 0, 0);
+    const id = c.getImageData(0, 0, cv.width, cv.height); const d = id.data;
+    const bg = [d[0], d[1], d[2]];
+    if (d[3] < 200) return src; // ya es transparente
+    const far = Math.max(...bg.map((v) => Math.max(v, 255 - v))); // distancia máxima posible por canal
+    for (let i = 0; i < d.length; i += 4) {
+      const dist = Math.max(Math.abs(d[i] - bg[0]), Math.abs(d[i + 1] - bg[1]), Math.abs(d[i + 2] - bg[2]));
+      const a = Math.min(1, Math.max(0, (dist - 12) / Math.max(1, far * 0.85 - 12)));
+      if (a > 0) for (let ch = 0; ch < 3; ch++) d[i + ch] = Math.max(0, Math.min(255, Math.round(bg[ch] + (d[i + ch] - bg[ch]) / a)));
+      d[i + 3] = Math.round(d[i + 3] * a);
+    }
+    c.putImageData(id, 0, 0);
+    return cv.toDataURL('image/png');
   }
 
   function readImage(file, maxSide) {
@@ -965,13 +1045,17 @@
 
     $('cfg-logo').addEventListener('change', async (e) => {
       const f = e.target.files[0]; if (!f) return;
-      state.images.logo = await readImage(f, 600); applyConfig(false); saveImages(); e.target.value = '';
+      try {
+        state.images.logo = await processLogo(f);
+        state.images.logoKO = await knockoutLogo(state.images.logo);
+      } catch (err) { console.error(err); toast('No se pudo leer la imagen del logo.'); }
+      applyConfig(false); saveImages(); e.target.value = '';
     });
     $('cfg-bgimg').addEventListener('change', async (e) => {
       const f = e.target.files[0]; if (!f) return;
       state.images.bg = await readImage(f, 1920); applyConfig(false); saveImages(); e.target.value = '';
     });
-    $('btn-remove-logo').addEventListener('click', () => { state.images.logo = null; applyConfig(false); saveImages(); });
+    $('btn-remove-logo').addEventListener('click', () => { state.images.logo = null; state.images.logoKO = null; applyConfig(false); saveImages(); });
     $('btn-remove-bg').addEventListener('click', () => { state.images.bg = null; applyConfig(false); saveImages(); });
     $('cfg-banner').addEventListener('change', async (e) => {
       const f = e.target.files[0]; if (!f) return;

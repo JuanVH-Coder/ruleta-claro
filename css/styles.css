@@ -147,8 +147,8 @@ input, select, textarea { font-family: var(--ui-font); font-size: 14px; }
   position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
   width: 19%; aspect-ratio: 1; border-radius: 50%;
   border: 5px solid var(--border);
-  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--primary) 70%, #fff), var(--primary) 60%);
-  color: #fff;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--btn-bg) 72%, #fff), var(--btn-bg) 62%);
+  color: var(--btn-text);
   font-weight: 900; font-size: clamp(12px, 1.4vw, 20px); letter-spacing: 1px;
   display: flex; align-items: center; justify-content: center; overflow: hidden;
   box-shadow: 0 6px 18px rgba(0,0,0,.45), inset 0 -4px 10px rgba(0,0,0,.25);
@@ -425,12 +425,13 @@ code { background: #f1f1f1; padding: 1px 4px; border-radius: 4px; }
 .winner-extra:empty { display: none; }
 .finish-btn {
   margin-top: 10px; border: none; border-radius: 999px; padding: 14px 54px;
-  background: var(--primary); color: #fff; font-size: 20px; font-weight: 800; letter-spacing: 1px;
-  box-shadow: 0 6px 0 color-mix(in srgb, var(--primary) 60%, #000), 0 10px 24px rgba(0,0,0,.2);
+  background: var(--btn-bg); color: var(--btn-text); font-size: 20px; font-weight: 800; letter-spacing: 1px;
+  border: 2px solid var(--primary);
+  box-shadow: 0 6px 0 color-mix(in srgb, var(--btn-bg) 55%, #000), 0 10px 24px rgba(0,0,0,.2);
   transition: transform .1s, box-shadow .1s, filter .15s;
 }
 .finish-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
-.finish-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 color-mix(in srgb, var(--primary) 60%, #000); }
+.finish-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 color-mix(in srgb, var(--btn-bg) 55%, #000); }
 .fx-keys { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-top: 22px; }
 .fx-keys button, .fx-hint {
   display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px 6px 6px; border-radius: 999px;

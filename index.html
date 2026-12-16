@@ -211,7 +211,8 @@
                 <button data-val="s">Pequeño</button><button data-val="m">Mediano</button><button data-val="l">Grande</button>
               </div>
             </div>
-            <div class="opt"><label class="switch-row"><span>Fondo blanco detrás del logo <small>(ayuda en fondos oscuros)</small></span><input type="checkbox" class="switch" id="cfg-logo-card" /></label></div>
+            <div class="opt"><label class="switch-row"><span>Quitar el fondo del logo <small>(ideal para logos blancos sobre negro)</small></span><input type="checkbox" class="switch" id="cfg-logo-knockout" /></label></div>
+            <div class="opt"><label class="switch-row"><span>Fondo blanco detrás del logo <small>(para logos de color sobre fondo oscuro)</small></span><input type="checkbox" class="switch" id="cfg-logo-card" /></label></div>
             <div class="opt"><label class="switch-row"><span>Logo en el centro de la rueda</span><input type="checkbox" class="switch" id="cfg-logo-hub" /></label></div>
             <div class="img-row">
               <div class="thumb wide" id="banner-thumb"></div>
@@ -230,10 +231,11 @@
               <label class="switch-row"><span>Descripción</span><input type="checkbox" class="switch" id="cfg-show-subtitle" /></label>
               <input class="reveal" id="cfg-subtitle" placeholder="¡Mucha suerte!" />
             </div>
-            <div class="opt">
-              <label class="switch-row"><span>Botón Girar</span><input type="checkbox" class="switch" id="cfg-show-button" /></label>
-              <input class="reveal" id="cfg-button" placeholder="GIRAR" />
-            </div>
+            <label class="field">Texto del botón del centro
+              <input id="cfg-button" placeholder="GIRAR" />
+            </label>
+            <div class="opt"><label class="switch-row"><span>Botón GIRAR extra debajo de la rueda</span><input type="checkbox" class="switch" id="cfg-show-button" /></label></div>
+            <div class="opt"><label class="switch-row"><span>Nombres en MAYÚSCULAS en la rueda</span><input type="checkbox" class="switch" id="cfg-upper-names" /></label></div>
 
             <!-- 3. Colores -->
             <h4 class="group-title"><span>3</span> Colores y fondo</h4>
