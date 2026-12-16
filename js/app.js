@@ -97,7 +97,7 @@
   };
 
   const DEFAULTS = {
-    title: 'Gran Sorteo Claro',
+    title: 'Gran Sorteo Claro 2026',
     subtitle: '¡Mucha suerte a todos los participantes!',
     button: 'GIRAR',
     font: "'Montserrat', 'Segoe UI', system-ui, sans-serif",
@@ -119,7 +119,7 @@
     showTitle: true,
     showSubtitle: true,
     showButton: false,   // el botón GIRAR es el del centro de la rueda
-    cfgVersion: 4,
+    cfgVersion: 5,
     ...CLIENT_PRESET,
     multiply: false,
     pointerPos: 'top',
@@ -191,6 +191,11 @@
         // v4: se aplica una vez el diseño del cliente (logo en la franja superior, sin título)
         // a configuraciones guardadas con versiones anteriores
         if (!(d.config && d.config.cfgVersion >= 4)) Object.assign(state.config, CLIENT_PRESET, { cfgVersion: 4 });
+        // v5: el nombre del evento va sobre la rueda; se actualiza el título de fábrica (no uno escrito por el usuario)
+        if (state.config.cfgVersion < 5) {
+          if (!state.config.title || state.config.title === 'Gran Sorteo Claro') state.config.title = DEFAULTS.title;
+          state.config.cfgVersion = 5;
+        }
         state.participants = d.participants || [];
         state.winners = d.winners || [];
       }
@@ -408,12 +413,16 @@
     $('count-entries').textContent = `(${fmt(state.participants.length)})`;
     const can = state.participants.length > 0;
     $('btn-spin').disabled = !can; $('hub').disabled = !can;
-    if (!wheel.spinning) {
-      $('ticker-name').textContent = can
-        ? `${fmt(persons)} participantes listos`
-        : 'Carga tu Excel para empezar';
-    }
+    idleTicker();
     renderPrize();
+  }
+
+  // Texto sobre la rueda cuando no está girando: el nombre del evento (el conteo ya va arriba a la derecha).
+  function idleTicker() {
+    if (wheel.spinning) return;
+    const c = state.config;
+    $('ticker-name').textContent = !state.participants.length ? 'Carga tu Excel para empezar'
+      : (c.title || `${fmt(personCount())} participantes listos`);
   }
 
   function spin() {
@@ -687,6 +696,7 @@
     $('event-subtitle').textContent = c.subtitle;
     $('event-subtitle').hidden = !c.showSubtitle || !c.subtitle;
     document.title = c.title || 'Ruleta';
+    try { idleTicker(); } catch (e) { /* la rueda aún no existe al arrancar */ }
     $('btn-spin').textContent = c.button || 'GIRAR';
     $('btn-spin').hidden = !c.showButton;
     $('hub-text').textContent = c.button || 'GIRAR';
