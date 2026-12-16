@@ -82,6 +82,9 @@
                 <label>Hoja
                   <select id="map-sheet"></select>
                 </label>
+                <label class="full">Identificar ganadores por <small>(no se muestra; sirve para que quien ya ganó no vuelva a ganar)</small>
+                  <select id="map-key"></select>
+                </label>
                 <label class="full" id="map-weight-wrap">Boletas / multiplicador (cuántas veces entra cada uno)
                   <select id="map-weight"></select>
                 </label>
@@ -129,6 +132,7 @@
           <div class="acc-body">
             <div class="opt"><label class="switch-row"><span>Emitir sonidos</span><input type="checkbox" class="switch" id="cfg-sound" /></label></div>
             <div class="opt"><label class="switch-row"><span>Lanzar confeti</span><input type="checkbox" class="switch" id="cfg-confetti" /></label></div>
+            <div class="opt"><label class="switch-row"><span>Quien ya ganó no vuelve a participar <small>(tampoco si aparece en otra base de datos que cargues después)</small></span><input type="checkbox" class="switch" id="cfg-exclude-winners" /></label></div>
             <div class="opt"><label class="switch-row"><span>Remover ganadores automáticamente</span><input type="checkbox" class="switch" id="cfg-autoremove" /></label></div>
             <div class="opt">
               <label class="switch-row"><span>Multiplicar entradas <small>(columna de boletas del Excel)</small></span><input type="checkbox" class="switch" id="cfg-multiply" /></label>

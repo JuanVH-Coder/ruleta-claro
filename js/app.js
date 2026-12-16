@@ -110,6 +110,7 @@
     labels: 'auto',
     visible: 24,
     autoremove: false,
+    excludeWinners: true, // quien ya ganó (según el historial) no vuelve a participar, ni en otra base de datos
     confetti: true,
     sound: true,
     showExtra: true,
@@ -169,6 +170,34 @@
   const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
   const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const personKey = (p) => p.pid || p.id;
+
+  // ---------- Identidad de las personas (para que nadie gane dos veces) ----------
+  // Se usa la cédula / correo / celular si el archivo la trae (se guarda solo como un código, nunca se muestra);
+  // si no, el nombre. Así se reconoce a un ganador aunque aparezca en otra base de datos.
+  const hashStr = (s) => { let h = 0x811c9dc5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(36) + s.length.toString(36); };
+  const nameKey = (display) => 'n' + hashStr(norm(display).replace(/\s+/g, ' '));
+  function idKeyFrom(value) {
+    let v = String(value == null ? '' : value).trim().toLowerCase();
+    if (!v) return '';
+    if (!v.includes('@')) { const d = v.replace(/\D/g, ''); if (d.length >= 5) v = d.length > 10 ? d.slice(-10) : d; }
+    return 'i' + hashStr(v);
+  }
+  function winnerIndex() {
+    const ids = new Set(), names = new Set(), namesNoId = new Set();
+    for (const w of state.winners) {
+      const nk = w.nk || nameKey(w.display);
+      names.add(nk);
+      if (w.key && w.key[0] === 'i') ids.add(w.key); else namesNoId.add(nk);
+    }
+    return { ids, names, namesNoId };
+  }
+  // Mismo documento → ya ganó. Mismo nombre → ya ganó, salvo que ambos tengan documento y sea distinto (homónimos).
+  function isPastWinner(p, W) {
+    if (p.key && W.ids.has(p.key)) return true;
+    const nk = nameKey(p.display);
+    if (!W.names.has(nk)) return false;
+    return !p.key || W.namesNoId.has(nk);
+  }
   // Texto que se pinta en la rueda (opcionalmente en mayúsculas, como la referencia del cliente)
   const wheelLabel = (p) => (state.config.upperNames ? p.display.toLocaleUpperCase('es-CO') : p.display);
   const fmt = (n) => n.toLocaleString('es-CO');
@@ -444,9 +473,14 @@
     const prize = nextPrize();
     try { ac().resume(); } catch (e) { /* sin audio */ }
     // El ganador se decide aquí, con aleatorio criptográfico, ANTES de animar.
-    const idx = randInt(state.participants.length);
-    const winner = state.participants[idx];
-    let target = idx;
+    let pool = state.participants;
+    if (state.config.excludeWinners && state.winners.length) {
+      const W = winnerIndex();
+      pool = pool.filter((p) => !isPastWinner(p, W));
+      if (!pool.length) { toast('Todas las personas de la rueda ya ganaron. Carga otra base de datos.', 4500); return; }
+    }
+    const winner = pool[randInt(pool.length)];
+    let target = state.participants.indexOf(winner);
     if (state.slots) {
       // Ubicar al ganador en la ventana visible: si ya está, esa porción; si no, la porción opuesta al puntero
       // (lejos de la vista) se reemplaza por el ganador antes de arrancar.
@@ -476,14 +510,15 @@
   }
 
   function announce(w, prize) {
-    state.winners.push({ display: w.display, extra: w.extra, row: w.row, at: new Date().toISOString(), prize: prize || '' });
+    state.winners.push({ display: w.display, extra: w.extra, row: w.row, at: new Date().toISOString(), prize: prize || '',
+      key: w.key || '', nk: nameKey(w.display) });
     state.lastWinnerId = w.id;
     $('winner-name').textContent = w.display;
     $('winner-extra').textContent = state.config.showExtra && w.extra ? w.extra : '';
     $('winner-prize').textContent = prize ? `🎁 ${prize}` : '';
     $('winner-prize').hidden = !prize;
     // Quitar o no al ganador lo decide la opción "Remover ganadores automáticamente" (Opciones).
-    if (state.config.autoremove) removeParticipant(w.id, false);
+    if (state.config.autoremove || state.config.excludeWinners) removeParticipant(w.id, false);
     $('winner-modal').hidden = false;
     setTimeout(() => { if (!$('winner-modal').hidden) $('btn-finish').focus(); }, 50);
     wheel.celebrate();
@@ -579,7 +614,10 @@
     if (apellido < 0) apellido = find(/apellido/, /segundo/);
     const apellido2 = find(/segundo\s*apellido/);
     const weight = find(/boleta|chance|ticket|cupon|oportunidad|multiplic|participaciones|^peso$/, SENSITIVE);
-    return { nombre, nombre2, apellido, apellido2, extra: -1, weight };
+    let key = find(/cedula|documento|identificacion|^c\.?c\.?$|^nit$|^doc|^id$/);
+    if (key < 0) key = find(/correo|e-?mail|mail/);
+    if (key < 0) key = find(/celular|telefono|^tel|movil|whatsapp/);
+    return { nombre, nombre2, apellido, apellido2, extra: -1, weight, key };
   }
 
   function fillSelect(sel, headers, value, allowNone) {
@@ -606,6 +644,8 @@
     fillSelect($('map-apellido2'), headers, g.apellido2, true);
     fillSelect($('map-extra'), headers, g.extra, true);
     fillSelect($('map-weight'), headers, g.weight, true);
+    fillSelect($('map-key'), headers, g.key, true);
+    $('map-key').options[0].textContent = '— Solo por nombre —';
     updatePreview();
   }
 
@@ -616,7 +656,10 @@
     const ex = idx('map-extra');
     const wi = state.config.multiply ? idx('map-weight') : -1;
     const tc = $('opt-titlecase').checked;
+    const ki = idx('map-key');
+    const W = state.config.excludeWinners && state.winners.length ? winnerIndex() : null;
     const out = [];
+    out.excluded = 0;
     const seen = new Set();
     for (const r of p.rows) {
       let display = cols.map((i) => (r[i] || '').trim()).filter(Boolean).join(' ').replace(/\s+/g, ' ');
@@ -627,6 +670,8 @@
         if (seen.has(k)) continue;
         seen.add(k);
       }
+      const key = ki >= 0 ? idKeyFrom(r[ki]) : '';
+      if (W && isPastWinner({ key, display }, W)) { out.excluded++; continue; }
       const row = {};
       p.headers.forEach((h, i) => { row[h] = r[i] ?? ''; });
       const extra = ex >= 0 ? (r[ex] || '').trim() : '';
@@ -634,7 +679,7 @@
       let n = 1;
       if (wi >= 0) { const v = parseInt(String(r[wi] || '').replace(/[^\d]/g, ''), 10); n = Math.min(100, Math.max(1, v || 1)); }
       const pid = n > 1 ? uid() : undefined;
-      for (let k = 0; k < n; k++) out.push({ id: uid(), ...(pid ? { pid } : {}), display, extra, row });
+      for (let k = 0; k < n; k++) out.push({ id: uid(), ...(pid ? { pid } : {}), ...(key ? { key } : {}), display, extra, row });
     }
     return out;
   }
@@ -644,11 +689,12 @@
     $('map-weight-wrap').hidden = !state.config.multiply;
     const list = buildFromPending();
     const persons = new Set(list.map(personKey)).size;
-    const skipped = state.pending.rows.length - persons;
+    const skipped = state.pending.rows.length - persons - list.excluded;
     $('map-preview').innerHTML =
       `<strong>${fmt(persons)}</strong> participantes válidos` +
       (list.length !== persons ? ` · <strong>${fmt(list.length)}</strong> entradas en la rueda` : '') +
       (skipped > 0 ? ` · ${skipped} fila(s) vacías/duplicadas omitidas` : '') +
+      (list.excluded ? `<div class="excluded">🚫 <strong>${fmt(list.excluded)}</strong> ya ganaron en un sorteo anterior y no participan</div>` : '') +
       list.filter((x, i, a) => i === 0 || personKey(a[i - 1]) !== personKey(x)).slice(0, 5)
         .map((x) => `<div>${escapeHtml(x.display)}${x.extra ? ` <span class="muted">· ${escapeHtml(x.extra)}</span>` : ''}</div>`).join('');
   }
@@ -682,7 +728,8 @@
     $('mapping').hidden = true; state.pending = null; $('file-input').value = '';
     refreshWheel(); renderList(); save();
     if (!$('view-text').hidden) setView('text');
-    toast(`✅ ${fmt(new Set(list.map(personKey)).size)} participantes cargados`);
+    toast(`✅ ${fmt(new Set(list.map(personKey)).size)} participantes cargados` +
+      (list.excluded ? ` · ${fmt(list.excluded)} ya habían ganado y quedaron por fuera` : ''), list.excluded ? 5000 : 2600);
   }
 
   // ---------- Diseño ----------
@@ -795,7 +842,7 @@
     'cfg-btn-bg': 'btnBg', 'cfg-btn-text': 'btnText', 'cfg-border': 'border', 'cfg-pointer': 'pointer',
     'cfg-slices': 'slices', 'cfg-slice-text': 'sliceText', 'cfg-light': 'light',
     'cfg-labels': 'labels', 'cfg-visible': 'visible',
-    'cfg-autoremove': 'autoremove', 'cfg-confetti': 'confetti', 'cfg-sound': 'sound',
+    'cfg-autoremove': 'autoremove', 'cfg-exclude-winners': 'excludeWinners', 'cfg-confetti': 'confetti', 'cfg-sound': 'sound',
     'cfg-show-extra': 'showExtra', 'cfg-logo-hub': 'logoHub', 'cfg-logo-card': 'logoCard',
     'cfg-logo-knockout': 'logoKnockout', 'cfg-upper-names': 'upperNames',
     'cfg-show-title': 'showTitle', 'cfg-show-subtitle': 'showSubtitle', 'cfg-show-button': 'showButton',
@@ -1032,7 +1079,7 @@
 
     $('map-sheet').addEventListener('change', () => { state.pending.sheetIdx = parseInt($('map-sheet').value, 10); prepareSheet(); });
     $('opt-header').addEventListener('change', prepareSheet);
-    ['map-nombre', 'map-nombre2', 'map-apellido', 'map-apellido2', 'map-extra', 'map-weight', 'opt-titlecase', 'opt-dedupe']
+    ['map-nombre', 'map-nombre2', 'map-apellido', 'map-apellido2', 'map-extra', 'map-weight', 'map-key', 'opt-titlecase', 'opt-dedupe']
       .forEach((id) => $(id).addEventListener('change', updatePreview));
     $('btn-apply-map').addEventListener('click', applyMapping);
 
