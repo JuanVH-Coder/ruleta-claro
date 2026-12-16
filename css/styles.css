@@ -308,6 +308,7 @@ input, select, textarea { font-family: var(--ui-font); font-size: 14px; }
 }
 .thumb.wide { width: 64px; background-size: cover; }
 .thumb.has { border-style: solid; border-color: #e0e0e6; }
+#logo-thumb.has { background-color: var(--bg); } /* se ve como en la página (logos blancos incluidos) */
 .img-info { flex: 1; display: flex; flex-direction: column; font-size: 14px; }
 .img-info span { color: #888; font-size: 12px; }
 .link-btn {
@@ -413,7 +414,10 @@ code { background: #f1f1f1; padding: 1px 4px; border-radius: 4px; }
   animation: pop .35s cubic-bezier(.2, 1.4, .4, 1);
 }
 @keyframes pop { from { transform: scale(.6); opacity: 0; } }
-.modal-card img { max-height: 70px; max-width: 200px; margin-bottom: 10px; }
+.modal-card img {
+  max-height: 84px; max-width: 240px; margin-bottom: 12px; object-fit: contain;
+  background: var(--bg); padding: 12px 20px; border-radius: 14px; /* el logo va sobre el color de la marca: un logo blanco no desaparece */
+}
 .modal-kicker { margin: 0; font-weight: 700; color: var(--primary); letter-spacing: 1px; }
 .modal-prize {
   display: inline-block; margin: 14px 0 0; padding: 6px 16px; border-radius: 999px;

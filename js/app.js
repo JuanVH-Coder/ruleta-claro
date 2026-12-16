@@ -80,6 +80,21 @@
   // Claves que obligan a redibujar la rueda (el resto solo cambia CSS/textos).
   const WHEEL_KEYS = new Set(['slices', 'sliceText', 'border', 'labels', 'font', 'pointerPos', 'lights', 'light']);
 
+  // Diseño del cliente que trae la página por defecto (referencia: rueda amarilla/negra/blanca y
+  // logo arriba en el centro, cargado desde assets/logo.png).
+  const CLIENT_PRESET = {
+    ...THEMES['Amarillo y Negro'],
+    theme: 'Amarillo y Negro',
+    logoPos: 'center',
+    logoSize: 'l',
+    logoCard: false,
+    logoHub: false,
+    upperNames: true,
+    showTitle: false,
+    showSubtitle: false,
+    showButton: false,
+  };
+
   const DEFAULTS = {
     title: 'Gran Sorteo Claro',
     subtitle: '¡Mucha suerte a todos los participantes!',
@@ -103,7 +118,8 @@
     showTitle: true,
     showSubtitle: true,
     showButton: false,   // el botón GIRAR es el del centro de la rueda
-    cfgVersion: 2,
+    cfgVersion: 3,
+    ...CLIENT_PRESET,
     multiply: false,
     pointerPos: 'top',
     lights: true,
@@ -171,8 +187,8 @@
       const d = JSON.parse(localStorage.getItem(STORE) || 'null');
       if (d) {
         state.config = { ...DEFAULTS, ...d.config };
-        // v2: se quitó el botón GIRAR de abajo (queda el del centro de la rueda)
-        if (!(d.config && d.config.cfgVersion >= 2)) { state.config.showButton = false; state.config.cfgVersion = 2; }
+        // v3: se aplica una vez el diseño del cliente a configuraciones guardadas con versiones anteriores
+        if (!(d.config && d.config.cfgVersion >= 3)) Object.assign(state.config, CLIENT_PRESET, { cfgVersion: 3 });
         state.participants = d.participants || [];
         state.winners = d.winners || [];
       }
@@ -676,7 +692,8 @@
     $('wheel-wrap').classList.toggle('ptr-right', c.pointerPos === 'right');
     $('adv-design').hidden = !c.advanced;
 
-    const rawLogo = state.images.logo;
+    // images.logo: null = usar el logo por defecto (assets/logo.png, si existe); '' = sin logo; dataURL = subido.
+    const rawLogo = state.images.logo == null ? state.defaultLogo : (state.images.logo || null);
     // En la página se usa la versión sin fondo si está activada; en el anuncio (tarjeta blanca) y en el centro
     // de la rueda se usa la original, para que un logo blanco no desaparezca sobre blanco.
     const logo = c.logoKnockout && state.images.logoKO ? state.images.logoKO : rawLogo;
@@ -1055,7 +1072,11 @@
       const f = e.target.files[0]; if (!f) return;
       state.images.bg = await readImage(f, 1920); applyConfig(false); saveImages(); e.target.value = '';
     });
-    $('btn-remove-logo').addEventListener('click', () => { state.images.logo = null; state.images.logoKO = null; applyConfig(false); saveImages(); });
+    $('btn-remove-logo').addEventListener('click', () => {
+      // Si hay un logo subido, se vuelve al de la página (assets/logo.png); si ya era ese, se queda sin logo.
+      state.images.logo = state.images.logo ? null : '';
+      state.images.logoKO = null; applyConfig(false); saveImages();
+    });
     $('btn-remove-bg').addEventListener('click', () => { state.images.bg = null; applyConfig(false); saveImages(); });
     $('cfg-banner').addEventListener('change', async (e) => {
       const f = e.target.files[0]; if (!f) return;
@@ -1120,6 +1141,9 @@
 
   // ---------- Inicio ----------
   load();
+  // Logo por defecto del cliente: se usa si existe assets/logo.png (funciona también con doble clic / file://)
+  state.defaultLogo = null;
+  { const probe = new Image(); probe.onload = () => { state.defaultLogo = 'assets/logo.png'; applyConfig(false); }; probe.src = 'assets/logo.png'; }
   renderThemes();
   syncForm();
   bindForm();
