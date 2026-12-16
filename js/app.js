@@ -94,6 +94,7 @@
     showTitle: false,
     showSubtitle: false,
     showButton: false,
+    logoKnockout: true,
     bgStyle: 'lineas',   // lineas | cintas | haces | pinceladas (assets/fondos/*.jpg) | brillo (liso)
     pointerPos: 'right',
   };
@@ -121,7 +122,7 @@
     showTitle: true,
     showSubtitle: true,
     showButton: false,   // el botón GIRAR es el del centro de la rueda
-    cfgVersion: 6,
+    cfgVersion: 7,
     ...CLIENT_PRESET,
     multiply: false,
     lights: true,
@@ -201,6 +202,8 @@
         if (state.config.cfgVersion < 6) {
           Object.assign(state.config, { logoPos: 'banner', pointerPos: 'right', bgStyle: 'lineas', cfgVersion: 6 });
         }
+        // v7: quitar el fondo sólido del logo (un logo con fondo negro se veía como un recuadro sobre las imágenes)
+        if (state.config.cfgVersion < 7) Object.assign(state.config, { logoKnockout: true, cfgVersion: 7 });
         state.participants = d.participants || [];
         state.winners = d.winners || [];
       }
@@ -434,8 +437,10 @@
     if (wheel.spinning || !state.participants.length) return;
     if (!$('winner-modal').hidden || !$('winners-screen').hidden) return;
     const list = prizeList();
-    if (list.length && state.winners.length >= list.length &&
-      !confirm(`Ya se sortearon los ${list.length} premios.\n¿Girar de todas formas (sin premio)?`)) return;
+    // Sin ventanas del navegador (confirm/alert): sacan de pantalla completa en pleno evento.
+    if (list.length && state.winners.length >= list.length) {
+      toast(`Ya se entregaron los ${list.length} premios: este giro va sin premio. (Ganadores → Borrar historial reinicia la lista)`, 4500);
+    }
     const prize = nextPrize();
     try { ac().resume(); } catch (e) { /* sin audio */ }
     // El ganador se decide aquí, con aleatorio criptográfico, ANTES de animar.
@@ -1150,6 +1155,10 @@
   // ---------- Inicio ----------
   load();
   // Logo por defecto del cliente: se usa si existe assets/logo.png (funciona también con doble clic / file://)
+  // Logo subido sin versión "sin fondo" todavía: generarla para poder usarla en la página.
+  if (state.config.logoKnockout && state.images.logo && !state.images.logoKO) {
+    knockoutLogo(state.images.logo).then((ko) => { state.images.logoKO = ko; applyConfig(false); saveImages(); }).catch(() => {});
+  }
   state.defaultLogo = null;
   { const probe = new Image(); probe.onload = () => { state.defaultLogo = 'assets/logo.png'; applyConfig(false); }; probe.src = 'assets/logo.png'; }
   renderThemes();
